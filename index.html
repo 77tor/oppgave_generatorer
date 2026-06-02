@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oppgave-generatorer</title>
+    <link rel="icon" type="image/png" href="oppgaver.png">
+    <link rel="apple-touch-icon" href="oppgaver.png">
+    <style>
+        /* Modern CSS Reset og Variabler */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #090d16, #111126);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            perspective: 1000px; /* Nødvendig for 3D-effekter */
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #ff007f, #38bdf8, #00ff7f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fargeFlyt 8s linear infinite;
+        }
+
+        p {
+            color: #64748b;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        /* Grid-oppsett for linkene */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        /* Stil for hvert link-kort */
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 35px 20px;
+            text-decoration: none;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            
+            /* Glatte overganger med en spretten følelse */
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.3s ease, 
+                        border-color 0.3s ease,
+                        background 0.3s ease;
+            
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+        }
+
+        /* Ikon-styling */
+        .card img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: transform 0.3s ease;
+        }
+
+        /* --- SVEVE-EFFEKTER (Hover) --- */
+        .card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            /* Løfter kortet og tilter det litt fremover mot brukeren */
+            transform: translateY(-8px) rotateX(10px); 
+        }
+
+        /* Gjør at ikonet og teksten "popper" ut i ulik 3D-høyde */
+        .card:hover img {
+            transform: translateZ(35px) scale(1.15);
+        }
+        .card:hover span {
+            transform: translateZ(15px);
+        }
+
+        /* Unike neon-farger for hvert enkelt spill */
+        .card:nth-child(1):hover { border-color: #ff007f; box-shadow: 0 15px 30px rgba(255, 0, 127, 0.35); } /* Bingo - Rosa */
+        .card:nth-child(2):hover { border-color: #38bdf8; box-shadow: 0 15px 30px rgba(56, 189, 248, 0.35); } /* Gitter - Blå */
+        .card:nth-child(3):hover { border-color: #a855f7; box-shadow: 0 15px 30px rgba(168, 85, 247, 0.35); } /* Les og skriv - Lilla */
+        .card:nth-child(4):hover { border-color: #00ff7f; box-shadow: 0 15px 30px rgba(0, 255, 127, 0.35); } /* Ordsøk - Grønn */
+        .card:nth-child(5):hover { border-color: #f97316; box-shadow: 0 15px 30px rgba(249, 115, 22, 0.35); }  /* Silhuettord - Oransje */
+        .card:nth-child(6):hover { border-color: #eab308; box-shadow: 0 15px 30px rgba(234, 179, 8, 0.35); }  /* Stavelser - Gul */
+
+
+        /* --- KLIKK-EFFEKT (Aktiv tilstand) --- */
+        .card:active {
+            /* Trykker knappen kjapt ned, forminsker den litt og demper skyggen */
+            transform: translateY(3px) scale(0.96);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.05s ease; /* Ekstremt rask respons på selve klikket */
+        }
+
+        /* Animasjon som roterer fargene i overskriften sakte */
+        @keyframes fargeFlyt {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        /* Responsiv tilpasning for små skjermer */
+        @media (max-width: 480px) {
+            h1 { font-size: 2.2rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Velkommen</h1>
+        <p>Her finner du nettsteder for å lage ulike oppgaver til lesetrening</p>
+
+        <div class="grid">
+            
+            <a href="https://77tor.github.io/bingo/" target="_blank" class="card">
+                <img src="ikon1.png" alt="Bingo">
+                <span>Bingo</span>
+            </a>
+
+            <a href="https://77tor.github.io/gitter/" target="_blank" class="card">
+                <img src="ikon2.png" alt="Gitter">
+                <span>Gitter</span>
+            </a>
+
+            <a href="https://77tor.github.io/les_og_skriv/" target="_blank" class="card">
+                <img src="ikon3.png" alt="Les og skriv">
+                <span>Les og skriv</span>
+            </a>
+
+            <a href="https://77tor.github.io/ord-sok/" target="_blank" class="card">
+                <img src="ikon4.png" alt="Ordsøk">
+                <span>Ordsøk</span>
+            </a>
+
+            <a href="https://77tor.github.io/Silhuettord/" target="_blank" class="card">
+                <img src="ikon5.png" alt="Silhuettord">
+                <span>Silhuettord</span>
+            </a>
+
+            <a href="https://77tor.github.io/Stavelser/" target="_blank" class="card">
+                <img src="ikon6.png" alt="Stavelser">
+                <span>Stavelser</span>
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>
