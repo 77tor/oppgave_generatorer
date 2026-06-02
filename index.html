@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oppgave-generatorer</title>
-    <link rel="icon" type="image/png" href="oppgaver.png">
+    <link class="favicon" rel="icon" type="image/png" href="oppgaver.png">
     <link rel="apple-touch-icon" href="oppgaver.png">
     <style>
         /* Modern CSS Reset og Variabler */
@@ -23,13 +23,17 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-            perspective: 1000px; /* Nødvendig for 3D-effekter */
+            perspective: 1200px; /* Gir dyp og rå 3D-effekt */
+            overflow: hidden;
+            position: relative;
         }
 
+        /* Hovedskjermen */
         .container {
             max-width: 800px;
             width: 100%;
             text-align: center;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease;
         }
 
         h1 {
@@ -61,14 +65,14 @@
             border: 2px solid rgba(255, 255, 255, 0.05);
             border-radius: 20px;
             padding: 35px 20px;
-            text-decoration: none;
             color: #ffffff;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
             
-            /* Glatte overganger med en spretten følelse */
+            /* Glatt og responsiv hover-transition */
             transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
                         box-shadow 0.3s ease, 
                         border-color 0.3s ease,
@@ -97,42 +101,57 @@
         /* --- SVEVE-EFFEKTER (Hover) --- */
         .card:hover {
             background: rgba(255, 255, 255, 0.05);
-            /* Løfter kortet og tilter det litt fremover mot brukeren */
             transform: translateY(-8px) rotateX(10px); 
         }
 
-        /* Gjør at ikonet og teksten "popper" ut i ulik 3D-høyde */
-        .card:hover img {
-            transform: translateZ(35px) scale(1.15);
-        }
-        .card:hover span {
-            transform: translateZ(15px);
-        }
+        .card:hover img { transform: translateZ(35px) scale(1.15); }
+        .card:hover span { transform: translateZ(15px); }
 
-        /* Unike neon-farger for hvert enkelt spill */
-        .card:nth-child(1):hover { border-color: #ff007f; box-shadow: 0 15px 30px rgba(255, 0, 127, 0.35); } /* Bingo - Rosa */
-        .card:nth-child(2):hover { border-color: #38bdf8; box-shadow: 0 15px 30px rgba(56, 189, 248, 0.35); } /* Gitter - Blå */
-        .card:nth-child(3):hover { border-color: #a855f7; box-shadow: 0 15px 30px rgba(168, 85, 247, 0.35); } /* Les og skriv - Lilla */
-        .card:nth-child(4):hover { border-color: #00ff7f; box-shadow: 0 15px 30px rgba(0, 255, 127, 0.35); } /* Ordsøk - Grønn */
-        .card:nth-child(5):hover { border-color: #f97316; box-shadow: 0 15px 30px rgba(249, 115, 22, 0.35); }  /* Silhuettord - Oransje */
-        .card:nth-child(6):hover { border-color: #eab308; box-shadow: 0 15px 30px rgba(234, 179, 8, 0.35); }  /* Stavelser - Gul */
+        /* Neon-farger for kortene */
+        .card:nth-child(1) { --neon: #ff007f; }
+        .card:nth-child(2) { --neon: #38bdf8; }
+        .card:nth-child(3) { --neon: #a855f7; }
+        .card:nth-child(4) { --neon: #00ff7f; }
+        .card:nth-child(5) { --neon: #f97316; }
+        .card:nth-child(6) { --neon: #eab308; }
 
+        .card:hover { border-color: var(--neon); box-shadow: 0 15px 30px rgba(248, 250, 252, 0.02), 0 0 20px var(--neon); }
 
-        /* --- KLIKK-EFFEKT (Aktiv tilstand) --- */
-        .card:active {
-            /* Trykker knappen kjapt ned, forminsker den litt og demper skyggen */
-            transform: translateY(3px) scale(0.96);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-            transition: transform 0.05s ease; /* Ekstremt rask respons på selve klikket */
+        /* --- DET FILMATISKE PORTAL-KLIKKET --- */
+        /* De kortene som IKKE ble trykket på, tones rolig ut og faller bakover */
+        .container.fade-others .card:not(.active-portal) {
+            opacity: 0;
+            transform: scale(0.6) translateZ(-400px);
+            transition: transform 1.4s ease, opacity 0.8s ease;
         }
 
-        /* Animasjon som roterer fargene i overskriften sakte */
+        .container.fade-others h1, .container.fade-others p {
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        /* Kortet du trykket på flyr kontrollert mot midten av skjermen */
+        .card.active-portal {
+            z-index: 999;
+            pointer-events: none;
+            border-color: var(--neon) !important;
+            background: var(--neon) !important;
+            box-shadow: 0 0 150px var(--neon) !important;
+            
+            /* Her styres overgangen rolig og presist via transform-variabler satt av JS */
+            transform: translate(var(--move-x), var(--move-y)) scale(14) translateZ(800px) rotateX(0deg) !important;
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        background 0.5s ease, 
+                        box-shadow 0.5s ease,
+                        opacity 0.6s cubic-bezier(0.7, 0, 1, 1) 0.9s;
+        }
+
         @keyframes fargeFlyt {
             0% { filter: hue-rotate(0deg); }
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* Responsiv tilpasning for små skjermer */
         @media (max-width: 480px) {
             h1 { font-size: 2.2rem; }
             .grid { grid-template-columns: 1fr; }
@@ -141,44 +160,79 @@
 </head>
 <body>
 
-    <div class="container">
-        <h1>Velkommen</h1>
+    <div class="container" id="main-container">
+        <h1>Oppgavegenerator - lesing</h1>
         <p>Her finner du nettsteder for å lage ulike oppgaver til lesetrening</p>
 
         <div class="grid">
             
-            <a href="https://77tor.github.io/bingo/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/bingo/" class="card">
                 <img src="ikon1.png" alt="Bingo">
                 <span>Bingo</span>
-            </a>
+            </div>
 
-            <a href="https://77tor.github.io/gitter/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/gitter/" class="card">
                 <img src="ikon2.png" alt="Gitter">
                 <span>Gitter</span>
-            </a>
+            </div>
 
-            <a href="https://77tor.github.io/les_og_skriv/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/les_og_skriv/" class="card">
                 <img src="ikon3.png" alt="Les og skriv">
                 <span>Les og skriv</span>
-            </a>
+            </div>
 
-            <a href="https://77tor.github.io/ord-sok/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/ord-sok/" class="card">
                 <img src="ikon4.png" alt="Ordsøk">
                 <span>Ordsøk</span>
-            </a>
+            </div>
 
-            <a href="https://77tor.github.io/Silhuettord/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/Silhuettord/" class="card">
                 <img src="ikon5.png" alt="Silhuettord">
                 <span>Silhuettord</span>
-            </a>
+            </div>
 
-            <a href="https://77tor.github.io/Stavelser/" target="_blank" class="card">
+            <div data-href="https://77tor.github.io/Stavelser/" class="card">
                 <img src="ikon6.png" alt="Stavelser">
                 <span>Stavelser</span>
-            </a>
+            </div>
 
         </div>
     </div>
+
+    <script>
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', function() {
+                const targetUrl = this.getAttribute('data-href');
+                const container = document.getElementById('main-container');
+                
+                // 1. Finn posisjonen til kortets midtpunkt akkurat nå
+                const rect = this.getBoundingClientRect();
+                const cardCenterX = rect.left + rect.width / 2;
+                const cardCenterY = rect.top + rect.height / 2;
+                
+                // 2. Finn midtpunktet på selve skjermen/skjermbildet
+                const windowCenterX = window.innerWidth / 2;
+                const windowCenterY = window.innerHeight / 2;
+                
+                // 3. Regn ut nøyaktig hvor mange piksler kortet må flyttes for å havne i senter
+                const moveX = windowCenterX - cardCenterX;
+                const moveY = windowCenterY - cardCenterY;
+                
+                // 4. Send disse verdiene inn til CSS-en som unike variabler for akkurat dette klikket
+                this.style.setProperty('--move-x', `${moveX}px`);
+                this.style.setProperty('--move-y', `${moveY}px`);
+                
+                // 5. Kjør i gang animasjonen
+                container.classList.add('fade-others');
+                this.classList.add('active-portal');
+
+                // Videresender deg på samme fane etter 1.4 sekunder når skjermen er helt fylt
+                setTimeout(() => {
+                    window.location.href = targetUrl;
+                }, 1400);
+            });
+        });
+    </script>
 
 </body>
 </html>
