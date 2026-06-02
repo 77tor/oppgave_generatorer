@@ -232,6 +232,18 @@
                 }, 1400);
             });
         });
+
+        // Fiks for "Tilbake"-knappen i nettleseren (Nullstiller animasjonen)
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                const container = document.getElementById('main-container');
+                container.classList.remove('fade-others');
+                
+                document.querySelectorAll('.card').forEach(card => {
+                    card.classList.remove('active-portal');
+                });
+            }
+        });
     </script>
 
 </body>
