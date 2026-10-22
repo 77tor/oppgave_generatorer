@@ -30,7 +30,7 @@
 
         /* Hovedskjermen */
         .container {
-            max-width: 900px;
+            max-width: 1100px;
             width: 100%;
             text-align: center;
             transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease;
@@ -52,11 +52,11 @@
             font-size: 1.1rem;
         }
 
-        /* Grid-oppsett for linkene */
+        /* Grid-oppsett for linkene: 5 kolonner = 2 rader med 10 kort */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
         }
 
         /* Stil for hvert link-kort */
@@ -64,7 +64,7 @@
             background: rgba(255, 255, 255, 0.02);
             border: 2px solid rgba(255, 255, 255, 0.05);
             border-radius: 20px;
-            padding: 35px 20px;
+            padding: 30px 15px;
             color: #ffffff;
             display: flex;
             flex-direction: column;
@@ -84,15 +84,15 @@
 
         /* Ikon-styling */
         .card img {
-            width: 65px;
-            height: 65px;
+            width: 60px;
+            height: 60px;
             object-fit: contain;
             margin-bottom: 15px;
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         .card span {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: 700;
             letter-spacing: 0.5px;
             transition: transform 0.3s ease;
@@ -116,11 +116,12 @@
         .card:nth-child(6) { --neon: #eab308; }
         .card:nth-child(7) { --neon: #ec4899; }
         .card:nth-child(8) { --neon: #06b6d4; }
+        .card:nth-child(9) { --neon: #10b981; }
+        .card:nth-child(10) { --neon: #8b5cf6; }
 
         .card:hover { border-color: var(--neon); box-shadow: 0 15px 30px rgba(248, 250, 252, 0.02), 0 0 20px var(--neon); }
 
         /* --- DET FILMATISKE PORTAL-KLIKKET --- */
-        /* De kortene som IKKE ble trykket på, tones rolig ut og faller bakover */
         .container.fade-others .card:not(.active-portal) {
             opacity: 0;
             transform: scale(0.6) translateZ(-400px);
@@ -132,7 +133,6 @@
             transition: opacity 0.6s ease;
         }
 
-        /* Kortet du trykket på flyr kontrollert mot midten av skjermen */
         .card.active-portal {
             z-index: 999;
             pointer-events: none;
@@ -140,7 +140,6 @@
             background: var(--neon) !important;
             box-shadow: 0 0 150px var(--neon) !important;
             
-            /* Her styres overgangen rolig og presist via transform-variabler satt av JS */
             transform: translate(var(--move-x), var(--move-y)) scale(14) translateZ(800px) rotateX(0deg) !important;
             opacity: 0;
             transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), 
@@ -152,6 +151,10 @@
         @keyframes fargeFlyt {
             0% { filter: hue-rotate(0deg); }
             100% { filter: hue-rotate(360deg); }
+        }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 480px) {
@@ -188,24 +191,34 @@
                 <span>Les og skriv</span>
             </div>
 
+            <div data-href="https://77tor.github.io/ordkjeder/" class="card">
+                <img src="ikon5.png" alt="Ordkjeder">
+                <span>Ordkjeder</span>
+            </div>
+
             <div data-href="https://77tor.github.io/ord-sok/" class="card">
-                <img src="ikon5.png" alt="Ordsøk">
+                <img src="ikon6.png" alt="Ordsøk">
                 <span>Ordsøk</span>
             </div>
 
             <div data-href="https://77tor.github.io/puslehistorier/" class="card">
-                <img src="ikon6.png" alt="Puslehistorier">
+                <img src="ikon7.png" alt="Puslehistorier">
                 <span>Puslehistorier</span>
             </div>
 
             <div data-href="https://77tor.github.io/Silhuettord/" class="card">
-                <img src="ikon7.png" alt="Silhuett-ord">
+                <img src="ikon8.png" alt="Silhuett-ord">
                 <span>Silhuett-ord</span>
             </div>
 
             <div data-href="https://77tor.github.io/Stavelser/" class="card">
-                <img src="ikon8.png" alt="Stavelser">
+                <img src="ikon9.png" alt="Stavelser">
                 <span>Stavelser</span>
+            </div>
+
+            <div data-href="https://77tor.github.io/synonymer/" class="card">
+                <img src="ikon10.png" alt="Synonymer">
+                <span>Synonymer</span>
             </div>
 
         </div>
@@ -217,35 +230,28 @@
                 const targetUrl = this.getAttribute('data-href');
                 const container = document.getElementById('main-container');
                 
-                // 1. Finn posisjonen til kortets midtpunkt akkurat nå
                 const rect = this.getBoundingClientRect();
                 const cardCenterX = rect.left + rect.width / 2;
                 const cardCenterY = rect.top + rect.height / 2;
                 
-                // 2. Finn midtpunktet på selve skjermen/skjermbildet
                 const windowCenterX = window.innerWidth / 2;
                 const windowCenterY = window.innerHeight / 2;
                 
-                // 3. Regn ut nøyaktig hvor mange piksler kortet må flyttes for å havne i senter
                 const moveX = windowCenterX - cardCenterX;
                 const moveY = windowCenterY - cardCenterY;
                 
-                // 4. Send disse verdiene inn til CSS-en som unike variabler for akkurat dette klikket
                 this.style.setProperty('--move-x', `${moveX}px`);
                 this.style.setProperty('--move-y', `${moveY}px`);
                 
-                // 5. Kjør i gang animasjonen
                 container.classList.add('fade-others');
                 this.classList.add('active-portal');
 
-                // Videresender deg på samme fane etter 1.4 sekunder når skjermen er helt fylt
                 setTimeout(() => {
                     window.location.href = targetUrl;
                 }, 1400);
             });
         });
 
-        // Fiks for "Tilbake"-knappen i nettleseren (Nullstiller animasjonen)
         window.addEventListener('pageshow', function(event) {
             if (event.persisted) {
                 const container = document.getElementById('main-container');
